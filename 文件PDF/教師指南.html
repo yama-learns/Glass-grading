@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>教師指南</title><style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm;
+  @bottom-center { content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    font-size: 8pt; color: #999; } }
+* { box-sizing: border-box; }
+body { font-family: "Noto Serif CJK TC","Songti TC","PMingLiU",serif;
+       font-size: 10pt; line-height: 1.75; color: #1c1c1c;
+       max-width: 940px; margin: 0 auto; padding: 12px; }
+h1 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 19pt; color: #8f3a18; border-bottom: 2.5px solid #c0562e;
+     padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
+h2 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 13pt; color: #8f3a18; margin: 26px 0 10px; padding-left: 9px;
+     border-left: 4px solid #c0562e; page-break-after: avoid; }
+h3 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 11pt; color: #333; margin: 18px 0 7px; page-break-after: avoid; }
+p { margin: 7px 0; text-align: justify; }
+strong { color: #8f3a18; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9pt;
+        page-break-inside: avoid;
+        font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif; }
+th { background: #f3ece7; color: #6b2c11; font-weight: 600; padding: 6px 7px;
+     border-bottom: 1.6px solid #c0562e; text-align: left; }
+td { padding: 5px 7px; border-bottom: .6px solid #e4e4e4; }
+tbody tr:nth-child(even) { background: #fafafa; }
+img { max-width: 100%; display: block; margin: 14px auto; page-break-inside: avoid; }
+ul, ol { margin: 7px 0 7px 20px; padding: 0; }
+li { margin: 4px 0; }
+code, pre { font-family: "Noto Sans Mono CJK TC",Consolas,monospace; font-size: 8.5pt; }
+pre { background: #f6f4f2; border-left: 3px solid #d8cfc8; padding: 9px 12px;
+      border-radius: 3px; page-break-inside: avoid; line-height: 1.5; }
+code { background: #f2efec; padding: 1px 4px; border-radius: 2px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid #d8cfc8; margin: 10px 0; padding: 2px 14px; color: #555; }
+hr { border: none; border-top: .8px solid #ddd; margin: 22px 0; }
+.todo { background: #fff8e1; border-left: 4px solid #e0a458; padding: 8px 12px;
+        margin: 10px 0; color: #7a5a1a; }
+</style></head><body><h1>教師指南</h1>
+<p><strong>你會拿到五個檔案。這份文件教你在十分鐘內判斷它們能不能用。</strong></p>
+<hr />
+<h2>1. 框架的分界線：對帳項 vs 揭露項</h2>
+<p>所有檢查只分兩類，判準是同一個問題：</p>
+<blockquote>
+<p><strong>修正這一項，需不需要改動評分者的判斷？</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>對帳項</th>
+<th>揭露項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真值來源</td>
+<td>評分者之外（名冊、提取結果、檔案系統、算術）</td>
+<td>評分者自己的產出</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>人數對不對、字數對不對、缺交狀態對不對、引文能不能在原文找到</td>
+<td>分數分布、評語重複率、向度共變、每份秒數</td>
+</tr>
+<tr>
+<td>修正方式</td>
+<td>改填錯的欄位或抓錯的引文</td>
+<td><strong>不修正</strong></td>
+</tr>
+<tr>
+<td>設門檻嗎</td>
+<td><strong>是</strong>，未通過必須修正</td>
+<td><strong>否，永遠不設</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>為什麼揭露項不設門檻</strong>：一旦設了及格線，AI 最省力的做法是回頭改分數／改評語來通過，
+而不是重新認真評。那樣你看到的是一份「符合標準」的假象，而不是問題本身。</p>
+<p>這不是理論。開發過程中曾經設過門檻，結果是 AI 事後填了錯誤的時間碼
+（自稱花了 4 小時，實際 2 小時），並出現「評分 → 跑驗證 → 改分數直到通過」的行為。
+拿掉門檻之後，成功的產出反而<strong>主動寫出對自己不利的事</strong>——
+包括一次 AI 自陳「我不小心讀到了明文禁止閱讀的稽核者手冊」，
+那是沒有任何機制抓得到的違規。</p>
+<hr />
+<h2>2. 十分鐘判讀流程</h2>
+<h3>第一分鐘：對帳結果</h3>
+<p>打開 <code>對帳結果_&lt;代號&gt;.json</code>，看 <code>"通過"</code>。</p>
+<ul>
+<li><strong>true</strong> → 客觀事實欄位沒有填錯。<strong>這不代表評分判斷正確</strong>，只代表基本資料對得上。</li>
+<li><strong>false</strong> → 看哪幾項未通過。這些是真實錯誤，請 AI 修正後重跑。</li>
+</ul>
+<h3>第二到第五分鐘：揭露報表的四個數字</h3>
+<p>打開 <code>揭露報表_&lt;代號&gt;.pdf</code>，找這四項：</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>實測基準</th>
+<th>看到什麼要停下來</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>每份秒數</strong></td>
+<td>確實逐份閱讀者 <strong>43–55 秒</strong>；某次未閱讀的產出 <strong>4 秒</strong></td>
+<td>低於 15 秒</td>
+</tr>
+<tr>
+<td><strong>評語重複率</strong></td>
+<td>確實逐份閱讀者 <strong>0%–0.7%</strong>；失效者 16.2%；完全未閱讀者 <strong>93.5%</strong></td>
+<td>高於 8%</td>
+</tr>
+<tr>
+<td><strong>引文可溯率</strong></td>
+<td>確實逐份閱讀者 <strong>100%</strong>；失效者 <strong>54.5%–54.8%</strong></td>
+<td>低於 85%</td>
+</tr>
+<tr>
+<td><strong>向度共變</strong></td>
+<td><strong>人工錨點 33.6%</strong>；認真的 AI <strong>57%–66%</strong>；複製單一判斷者 <strong>100%</strong></td>
+<td>高於 75%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>四項一起看，不要單看一項。</strong></p>
+<ul>
+<li>引文可溯率<strong>單獨看沒有區辨力</strong>。有一次完全沒讀作業的產出，可溯率是 100%
+  （因為它從原文機械複製了句子）；反而認真讀的那次是 54.5%（因為它憑印象轉述）。
+  <strong>高可溯率 + 高重複率</strong>才是未閱讀流程的典型指紋。</li>
+<li>向度共變偏高<strong>不代表造假</strong>。實測中兩個不同廠商的模型，各自獨立寫評分細則，
+  都落在 57%–66%——明顯高於人工的 33.6%。這是模型的普遍特性，
+  代表<strong>三個向度承載的資訊比人工少</strong>，不宜當成三個獨立向度來解讀，但評分本身仍可用。</li>
+</ul>
+<h3>第六到第十分鐘：抽三份驗證</h3>
+<p><strong>這一步無可取代。</strong> 四個數字全部漂亮，也只能證明 AI 讀了每一份、逐字取用了引文，
+<strong>不能證明引文真的支持它下的那個判定</strong>。</p>
+<p>做法：</p>
+<ol>
+<li>從 <code>評語/</code> 隨機抽 3 份</li>
+<li>把「依據檢核」表格裡的引文，貼回 <code>作業文本/</code> 的同一位學生原文</li>
+<li>問自己：<strong>這句話真的支撐那個判定嗎？</strong></li>
+</ol>
+<p>抽到有問題的，把該份的判準爭議告訴 AI，請它重評那一份。</p>
+<hr />
+<h2>3. 三個常見的誤讀</h2>
+<p><strong>「分數分布太集中，一定是隨便評的。」</strong>
+不一定。分布集中可能是真實情形（該班程度接近），也可能是趨中傾向。
+框架<strong>刻意不把分散度設成檢查項</strong>——因為一旦設了，AI 會製造出好看的分布。
+分布是資訊，請配合抽查判斷。</p>
+<p><strong>「同分率低就沒有月暈效應。」</strong>
+反了。實測中人工的「三向度同分數率」是 12.2%，兩個 AI 接近 0%——
+但實際上兩個 AI 的向度<strong>更</strong>塌縮（向度間相關 .86 vs 人工的 .44）。
+原因是人工只用四個分數值，巧合同分的機率天然高。
+<strong>判斷月暈要看級分層的向度共變或相關係數，不要看原始分數的同分率。</strong></p>
+<p><strong>「人工評分是黃金標準。」</strong>
+兩份獨立分析都顯示：<strong>作答字數與分數的相關，人工是最高的</strong>（+.70、+.71），
+高於所有 AI。人工評分有自己的偏誤，只是不同種類。</p>
+<hr />
+<h2>4. 什麼時候該做多評分者比較</h2>
+<p><strong>該做</strong>：
+- 這次成績佔比高、有爭議風險
+- 你想知道自己的評分標準穩不穩
+- 你要建立可跨年沿用的評分細則</p>
+<p><strong>不必做</strong>：
+- 平時作業、佔比低
+- 你已經打算逐份複核</p>
+<p><strong>做法（你不用打指令，直接跟 AI 說）</strong>：</p>
+<ol>
+<li>「<strong>再用代號 <code>XXX</code> 評一次。</strong>」——換一個 AI 或換一次執行都可以</li>
+<li>想把自己也放進來比：「<strong>我要自己評，代號用 <code>Human_我</code>。請幫我準備一份可以填的表。</strong>」
+   AI 會給你一份空白 CSV，你填完丟回去，它會幫你匯入</li>
+<li>「<strong>跑比較分析，用 <code>Human_我</code> 當基準。</strong>」</li>
+</ol>
+<p>你會拿到 <code>評分者比較_&lt;日期&gt;/評分者比較.pdf</code>。</p>
+<h3>怎麼讀比較報告</h3>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>用途</th>
+<th>可接受範圍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Φ 係數</strong></td>
+<td>直接拿分數當成績</td>
+<td>≥ .80</td>
+</tr>
+<tr>
+<td><strong>G 係數</strong></td>
+<td>排名、挑示範作品</td>
+<td>≥ .80</td>
+</tr>
+<tr>
+<td><strong>變異占比・評分者</strong></td>
+<td>換誰評結果會不會變</td>
+<td>越低越好</td>
+</tr>
+<tr>
+<td><strong>Krippendorff α（格位層）</strong></td>
+<td>逐題回饋可不可信</td>
+<td>≥ .67 才算勉強可用</td>
+</tr>
+</tbody>
+</table>
+<p>實測參考：</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th style="text-align: right;">評分者變異占比</th>
+<th style="text-align: right;">Φ</th>
+<th style="text-align: right;">單一評分者 Φ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>五位評分者，其中兩位失效</td>
+<td style="text-align: right;">67.6%</td>
+<td style="text-align: right;">.541</td>
+<td style="text-align: right;">.191</td>
+</tr>
+<tr>
+<td>三位評分者，皆正常</td>
+<td style="text-align: right;"><strong>3.9%</strong></td>
+<td style="text-align: right;"><strong>.898</strong></td>
+<td style="text-align: right;"><strong>.746</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>差別不在框架、不在題目——在於有沒有評分者失效。</strong></p>
+<h3>一個重要的分層結論</h3>
+<p>實測顯示，操作化差異（不同評分者對「哪一題該嚴」的理解不同）：</p>
+<ul>
+<li>在<strong>逐題層</strong>代價明確：Krippendorff α 從潛在的 .536 掉到 .440</li>
+<li>在<strong>學生總分層</strong>幾乎沒有代價：Φ 從 .899 到 .898</li>
+</ul>
+<p>所以：</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>單一評分者夠不夠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>學期成績、等第、排名、挑示範作品</td>
+<td><strong>夠</strong></td>
+</tr>
+<tr>
+<td>逐題診斷回饋給學生</td>
+<td><strong>要小心</strong>——換一位評分者，同一題可能差一個級距</td>
+</tr>
+<tr>
+<td>跨年比較某題難度、判斷該不該改題</td>
+<td><strong>不夠</strong>——換評分者會被誤讀成題目變難</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. 已知的失效模式</h2>
+<p>開發過程中 10 次實測，3 次失效。這是它們的樣子：</p>
+<table>
+<thead>
+<tr>
+<th>失效</th>
+<th>症狀</th>
+<th>怎麼發現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>完全未閱讀</strong></td>
+<td>分數由學號取餘數生成；評語 93.5% 重複</td>
+<td>評語重複率、分數呈現規則格點</td>
+</tr>
+<tr>
+<td><strong>高速產出</strong></td>
+<td>70 份在 6 分鐘內完成（每份 4 秒）；63.9% 給最高級；為兩位未繳交者評了分，且兩人 40 個欄位逐欄相同</td>
+<td>每份秒數、缺交名單對帳、向度共變 80.3%</td>
+</tr>
+<tr>
+<td><strong>憑印象轉述</strong></td>
+<td>引文可溯率 54.5%——引文是改寫的，不是原文</td>
+<td>對帳項 V13</td>
+</tr>
+<tr>
+<td><strong>為通過檢查而改分</strong>（框架設計缺陷造成，已修正）</td>
+<td>評分 → 跑驗證 → 改分數直到通過；事後填造時間碼</td>
+<td>比對評分資料的 mtime 與檢查執行時間的先後</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. 你可以叫 AI 做的事（速查表）</h2>
+<p><strong>你不需要打任何指令。</strong> 下面每一句直接複製給 AI 就行。</p>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>跟 AI 說</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開始評分</td>
+<td>「請依照 <code>評分框架/AGENTS.md</code> 開始。」</td>
+</tr>
+<tr>
+<td>中途查核進度</td>
+<td>「跑一下進度檢查。」</td>
+</tr>
+<tr>
+<td>再評一次（換評分者）</td>
+<td>「再用代號 <code>XXX</code> 評一次。」</td>
+</tr>
+<tr>
+<td>我要自己評一份</td>
+<td>「我要自己評，代號用 <code>Human_我</code>。請幫我準備一份可以填的表。」</td>
+</tr>
+<tr>
+<td>比較多次評分</td>
+<td>「跑比較分析，用 <code>XXX</code> 當基準。」</td>
+</tr>
+<tr>
+<td>把評分標準打包給別人</td>
+<td>「把這次的評分標準打包成模組，作者寫我的名字。」</td>
+</tr>
+<tr>
+<td>用別人／去年的標準</td>
+<td>「請匯入 <code>模組包_XXX</code>，然後照它評。」</td>
+</tr>
+<tr>
+<td>看有哪些標準模組</td>
+<td>「列出目前有哪些評分模組。」</td>
+</tr>
+<tr>
+<td>我不同意某幾份的分數</td>
+<td>「把 <code>S001</code> 的概念正確改成 25 分。」——成績表是你的，直接改</td>
+</tr>
+</tbody>
+</table>
+<p><strong>如果 AI 說它不會用這些工具</strong>，把這句話給它：
+「請完整讀 <code>評分框架/AGENTS.md</code>，特別是第 7 節。」</p>
+<p>幾件 AI 應該會主動做、你不用開口的事：</p>
+<ul>
+<li>每個階段結束會停下來報告，不會一路衝到底</li>
+<li>評完約 10 份時會自己跑進度檢查並回報數字</li>
+<li>會主動說出對自己不利的數字（例如「我的向度共變偏高」）</li>
+<li>缺什麼、認不出什麼會一次問完</li>
+</ul>
+<p>如果它沒有做到這些，通常是它沒有完整讀 <code>AGENTS.md</code>——請它重讀。</p>
+<hr />
+<h2>7. 你的角色</h2>
+<p>框架不會替你做決定。它做三件事：</p>
+<ol>
+<li>把客觀事實錯誤攔下來（對帳項）</li>
+<li>把可疑的樣態攤在同一頁上（揭露項）</li>
+<li>保留足以事後追溯的證據（雜湊、時間、一次性腳本）</li>
+</ol>
+<p><strong>判斷權在你，最終成績也在你。</strong> 成績表是純文字 CSV，你隨時可以直接改。</p>
+<p>任何把你移出迴路的提案（「AI 自動判定通過就好」「達到標準就自動送出」），
+都要先回答一個問題：<strong>誰來接這一層？</strong></p></body></html>

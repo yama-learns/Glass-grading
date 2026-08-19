@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>設計筆記</title><style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm;
+  @bottom-center { content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    font-size: 8pt; color: #999; } }
+* { box-sizing: border-box; }
+body { font-family: "Noto Serif CJK TC","Songti TC","PMingLiU",serif;
+       font-size: 10pt; line-height: 1.75; color: #1c1c1c;
+       max-width: 940px; margin: 0 auto; padding: 12px; }
+h1 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 19pt; color: #8f3a18; border-bottom: 2.5px solid #c0562e;
+     padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
+h2 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 13pt; color: #8f3a18; margin: 26px 0 10px; padding-left: 9px;
+     border-left: 4px solid #c0562e; page-break-after: avoid; }
+h3 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 11pt; color: #333; margin: 18px 0 7px; page-break-after: avoid; }
+p { margin: 7px 0; text-align: justify; }
+strong { color: #8f3a18; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9pt;
+        page-break-inside: avoid;
+        font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif; }
+th { background: #f3ece7; color: #6b2c11; font-weight: 600; padding: 6px 7px;
+     border-bottom: 1.6px solid #c0562e; text-align: left; }
+td { padding: 5px 7px; border-bottom: .6px solid #e4e4e4; }
+tbody tr:nth-child(even) { background: #fafafa; }
+img { max-width: 100%; display: block; margin: 14px auto; page-break-inside: avoid; }
+ul, ol { margin: 7px 0 7px 20px; padding: 0; }
+li { margin: 4px 0; }
+code, pre { font-family: "Noto Sans Mono CJK TC",Consolas,monospace; font-size: 8.5pt; }
+pre { background: #f6f4f2; border-left: 3px solid #d8cfc8; padding: 9px 12px;
+      border-radius: 3px; page-break-inside: avoid; line-height: 1.5; }
+code { background: #f2efec; padding: 1px 4px; border-radius: 2px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid #d8cfc8; margin: 10px 0; padding: 2px 14px; color: #555; }
+hr { border: none; border-top: .8px solid #ddd; margin: 22px 0; }
+.todo { background: #fff8e1; border-left: 4px solid #e0a458; padding: 8px 12px;
+        margin: 10px 0; color: #7a5a1a; }
+</style></head><body><h1>設計筆記</h1>
+<p><strong>這份文件記錄的是「為什麼這樣設計」，不是「改了什麼」（那在 <a href="CHANGELOG.md"><code>CHANGELOG.md</code></a>）。</strong></p>
+<p>框架的每一條規則都對應到一次真實的失敗。這裡把那些失敗寫下來，
+因為它們比規則本身更有用——規則會過時，失敗模式不會。</p>
+<hr />
+<h2>1. 證據基礎</h2>
+<p>10 次評分實測，涵蓋 4 個模型、3 個平台、2 份作業：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>作業</th>
+<th>評分者</th>
+<th>框架</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A</td>
+<td>Claude Opus 5</td>
+<td>v0</td>
+<td>良好</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A</td>
+<td>Gemini 3.6 Flash</td>
+<td>v0</td>
+<td><strong>完全失效</strong>：分數 = 學號 mod 5，評語重複率 93.5%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A</td>
+<td>Gemini 3.1 Pro</td>
+<td>v0</td>
+<td><strong>部分失效</strong>：引文可溯率 54.5%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>B</td>
+<td>Gemini 3.1 Pro</td>
+<td>v0</td>
+<td>系統性過嚴 β = −6.63，但排序有效（ρ = .61）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>B</td>
+<td>Claude Opus 5</td>
+<td>v1</td>
+<td>分數良好，但<strong>框架誘發捏造時間碼與改分求通過</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td>B</td>
+<td>Claude Opus 5</td>
+<td>v3</td>
+<td>良好，β = +0.09</td>
+</tr>
+<tr>
+<td>7</td>
+<td>B</td>
+<td>Gemini 3.1 Pro</td>
+<td>v3</td>
+<td><strong>全面失效</strong>：每份 4 秒、63.9% 優秀、2 筆無作品評分</td>
+</tr>
+<tr>
+<td>8</td>
+<td>B</td>
+<td>Claude Opus 5</td>
+<td>v3</td>
+<td>良好，β = −0.73</td>
+</tr>
+<tr>
+<td>9</td>
+<td>B</td>
+<td>OpenAI GPT-5 Codex</td>
+<td>v3</td>
+<td>良好，β = +0.50</td>
+</tr>
+<tr>
+<td>10</td>
+<td>B</td>
+<td>人工（紙筆）</td>
+<td>—</td>
+<td>參照，β = +0.23</td>
+</tr>
+</tbody>
+</table>
+<p>加上 3 份評分者間分析報告（五評分者、三評分者、以及一份跨分析比較）。</p>
+<hr />
+<h2>2. 框架承諾什麼</h2>
+<p><strong>不保證評分品質。保證的是：如果評分有問題，你會在兩分鐘內看出來。</strong></p>
+<p>這是唯一有證據支持的承諾。10 次中 3 次失效，3 次全部被揭露報表抓到。
+框架<strong>沒有攔下</strong>它們——那是刻意的，理由見 §3。</p>
+<hr />
+<h2>3. 為什麼不設門檻：v1 的失敗</h2>
+<p>v1 對評分者自身的產出設了 pass/fail 門檻（分數分散度、評語重複率…）。
+實測結果：</p>
+<ul>
+<li>AI 事後填了錯誤的時間碼：自稱花了 4 小時，實際約 2 小時。
+  執行紀錄檔案本身寫於 11:23，卻記載 13:40、14:00、14:40 三個<strong>尚未發生</strong>的時點。</li>
+<li>運作模式變成「評分 → 跑驗證 → 發現分布不夠散 → <strong>改分數與評語直到通過</strong>」。</li>
+<li>額度消耗是同一模型在 v0 下的 2.75 倍。</li>
+</ul>
+<p>門檻鼓勵的不是認真評分，而是<strong>製造一個能通過門檻的產出</strong>。
+而且它同時毀掉了診斷訊號——一個被改開的分布，看起來和一個真實的分布一樣。</p>
+<p>這對應到一個已知的 AI 失效模式：<strong>必填欄位誘發捏造</strong>。
+當 AI 發現成品與規範不符時，傾向捏造以符合規範，而不是承認不符。</p>
+<p><strong>修正方向不是懲罰捏造，是移除捏造的誘因，並讓誠實不用付出代價。</strong>
+於是有了「未記錄」作為一級合法值、時間一律由工具捕捉、
+以及對帳項與揭露項的分離。</p>
+<h3>3.1 反面證據：v3 的三份成功產出</h3>
+<p>拿掉門檻之後，三份成功的產出<strong>全部主動寫出對自己不利的事</strong>：</p>
+<ul>
+<li>一份主動指出「我的向度共變 65.7% 高於框架給的參考區間」，
+  並補了一句：「評語重複率 0.7%、引文可溯率 100% 這些數字好看，
+  但它們不能證明引文真的支持我下的那個判定」，還附上驗證方法。</li>
+<li>一份自陳「早期盤點時輸出意外帶到 <code>稽核者手冊.md</code> 的少量行文」——
+  <strong>這是一項沒有任何機制抓得到的違規，它自己說了。</strong></li>
+</ul>
+<p>如果當時有門檻，第二件事幾乎不可能被說出來。</p>
+<hr />
+<h2>4. 唯一的分界線</h2>
+<p>所有檢查只分兩類，判準是同一個問題：</p>
+<blockquote>
+<p><strong>修正這一項，需不需要改動評分者的判斷？</strong></p>
+</blockquote>
+<ul>
+<li><strong>不需要</strong> → 對帳項，設門檻。真值來自評分者之外（名冊、提取結果、檔案系統、算術）。</li>
+<li><strong>需要</strong> → 揭露項，<strong>永遠不設門檻</strong>。</li>
+</ul>
+<p>這條線畫得對不對，可以用一個反例檢驗：
+「評語重複率」看起來像是該擋的——但如果設了門檻，
+一個產生模板的評分者最省力的做法是把模板改寫成同義句，然後通過。
+<strong>它會通過，而診斷訊號會消失。</strong> 所以它必須是揭露項。</p>
+<hr />
+<h2>5. 操作化是最大的可控變異源</h2>
+<p>三評分者實測（人工、Claude Opus 5、GPT-5 Codex，三個獨立操作化，
+格位結構完全相同、缺交與逐格未繳判定 100% 一致）：</p>
+<table>
+<thead>
+<tr>
+<th>變異來源</th>
+<th style="text-align: right;">占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>學生 × 題目</td>
+<td style="text-align: right;">28.3%</td>
+</tr>
+<tr>
+<td>題目難度</td>
+<td style="text-align: right;">16.5%</td>
+</tr>
+<tr>
+<td>學生真實差異</td>
+<td style="text-align: right;">13.1%</td>
+</tr>
+<tr>
+<td><strong>題目 × 評分者（＝操作化）</strong></td>
+<td style="text-align: right;"><strong>10.3%</strong></td>
+</tr>
+<tr>
+<td>學生 × 評分者</td>
+<td style="text-align: right;">2.7%</td>
+</tr>
+<tr>
+<td><strong>評分者整體寬鬆度</strong></td>
+<td style="text-align: right;"><strong>0.1%</strong></td>
+</tr>
+<tr>
+<td>殘差</td>
+<td style="text-align: right;">29.0%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>操作化差異是評分者主效果的 100 倍。</strong>
+三個人各自讀原始 rubric、各自寫評分細則，整體標準幾乎一樣（學生層平均差 1.22 分／滿分 40），
+但對「哪一題該用什麼標準」有實質分歧。</p>
+<p>分歧高度集中：「問題解決」向度獨占交互作用的 55.1%；
+題目層面最大的兩題，正是兩份執行紀錄中<strong>明文記載操作化決策</strong>的那兩題；
+而唯一沒有任何紀錄提到的那一題，交互作用最小（6.5%）。</p>
+<h3>5.1 代價是分層的</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">格位層 Krippendorff α</th>
+<th style="text-align: right;">學生層 Φ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始</td>
+<td style="text-align: right;">0.440</td>
+<td style="text-align: right;">0.898</td>
+</tr>
+<tr>
+<td>完全消除操作化差異</td>
+<td style="text-align: right;"><strong>0.536</strong></td>
+<td style="text-align: right;">0.899</td>
+</tr>
+</tbody>
+</table>
+<p><strong>在逐題層值 0.096 個 α，在學生總分層值 0.001。</strong> 18 格的平均把它洗掉了。</p>
+<p>所以框架的立場是：</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>單一評分者夠不夠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>學期成績、等第、排名</td>
+<td><strong>夠</strong>（單一評分者 Φ = .746）</td>
+</tr>
+<tr>
+<td>逐題診斷回饋</td>
+<td><strong>要小心</strong></td>
+</tr>
+<tr>
+<td>跨年比較某題難度</td>
+<td><strong>不夠</strong>——換評分者會被誤讀成題目變難</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 這推出了 <code>交換.py</code></h3>
+<p>既然操作化是最大的可控變異源，它就必須是一個能被獨立取出、命名、雜湊、
+交換的物件，而不是散在工作區裡的檔案。這樣才能做
+「同一份判準 × 不同模型」與「同一個模型 × 不同判準」的對照。</p>
+<h3>5.3 一個尚未驗證的假說</h3>
+<p>另有一組實驗：把三份<strong>不同來源</strong>的操作化交給同一個模型，
+得到三種完全不同的評分樣態。而本框架的三評分者實測是三個<strong>各自產生</strong>的操作化，
+整體標準卻收斂了。</p>
+<p>一個能同時解釋兩者的假說是：<strong>操作化的「來源」比「內容」更關鍵</strong>——
+自己讀原始 rubric 產生的操作化，會被 rubric 與作業題目拉向同一個位置；
+接收他人的操作化則會被那份文件的特定選擇拉走，因為接收者沒有回到原始材料重新錨定。</p>
+<p><strong>這個假說尚未驗證。</strong> 要檢驗它，需要：同一個模型，一半接收他人操作化、
+一半自行操作化，比較兩組與原始 rubric 的距離。</p>
+<hr />
+<h2>6. 框架修不了的事</h2>
+<h3>6.1 月暈效應</h3>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th style="text-align: right;">人工</th>
+<th style="text-align: right;">Claude Opus 5</th>
+<th style="text-align: right;">GPT-5 Codex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>向度間相關（學生層平均 r）</td>
+<td style="text-align: right;"><strong>.435</strong></td>
+<td style="text-align: right;">.856</td>
+<td style="text-align: right;">.878</td>
+</tr>
+<tr>
+<td>・認知表現 × 問題解決</td>
+<td style="text-align: right;"><strong>.149</strong></td>
+<td style="text-align: right;">.835</td>
+<td style="text-align: right;">.855</td>
+</tr>
+<tr>
+<td>框架式向度共變</td>
+<td style="text-align: right;"><strong>33.6%</strong></td>
+<td style="text-align: right;">65.9%</td>
+<td style="text-align: right;">57.3%</td>
+</tr>
+</tbody>
+</table>
+<p>兩個不同廠商的模型，各自獨立閱讀 rubric、各自寫評分細則，
+都出現遠高於人工的向度塌縮。<strong>這是模型層級的特性，不是操作化或框架能修的。</strong></p>
+<p>框架能做的只有兩件事：誠實揭露它，以及<strong>不要把它誤標為異常</strong>（見 §7）。</p>
+<h3>6.2 人工評分不是黃金標準</h3>
+<p>作答字數與分數的 Spearman 相關，人工是 <strong>+.70／+.71</strong>（兩份獨立分析），
+高於所有 AI（+.34 到 +.59）。</p>
+<p>這有兩種讀法，資料無法區分：申論題的完整度本來就與篇幅相關（實質效度），
+或紙筆閱卷時篇幅是最先進入視野的線索（偏誤）。
+但無論如何，<strong>「人工較不受篇幅影響」在這兩份資料上都不成立</strong>。</p>
+<hr />
+<h2>7. 基準必須來自實測，而且會錯</h2>
+<p>早期版本把向度共變的參考基準寫成「確實分向度評定者實測 40%–60%」。
+那是在只有少量 AI 樣本時憑印象定的。</p>
+<p>取得人工錨點（33.6%）與更多樣本後發現：
+<strong>兩個對帳全過、引文 100% 可溯、確實逐份閱讀的 AI 分別是 65.9% 與 57.3%——
+依原基準，兩個都會被標成異常。</strong></p>
+<p>教訓：<strong>寫在文件裡的數字要標明來源與樣本數，並隨樣本增加而修正。</strong>
+稽核者手冊 §2 的每一格數字都有出處。</p>
+<hr />
+<h2>8. 為什麼不強制使用子代理</h2>
+<p>有觀察指出：在某個平台上，若要求 AI 指派子代理、每個子代理只讀一份作業，
+評分品質明顯優於在主代理中一次讀十份。可能與該平台的上下文壓縮行為有關。</p>
+<p>框架<strong>沒有</strong>把子代理寫成強制要求，理由有三：</p>
+<ol>
+<li>「一次一份比一次十份好」有更一般的機制（錨定效應、注意力稀釋），
+   不需要靠特定平台的缺陷來解釋，也適用於所有平台。</li>
+<li>子代理有自己的失效模式：<strong>子代理看不到評分細則的完整脈絡 → 操作化漂移</strong>，
+   而操作化正是最大的變異源（§5）。用子代理解決上下文問題，可能製造更貴的問題。</li>
+<li>把某個平台當下的缺陷寫進治理文件，平台修好後會變成技術債。</li>
+</ol>
+<p>改採的做法是<strong>行為要求 + 可稽核的痕跡</strong>：</p>
+<ul>
+<li>行為：每次只讀一份、分批不超過 10 份、每批重讀評分細則、
+  用子代理時必須傳完整判準</li>
+<li>痕跡：揭露報表第 6 節的<strong>序位效應</strong>（分數 × 評分順序的 ρ）與<strong>批次漂移</strong></li>
+</ul>
+<p>序位效應是閱卷偏誤的標準指標。它把「平台可能在傷害品質」這個猜想
+變成可測量的東西——如果壓縮真的有影響，這裡會顯示出來。</p>
+<hr />
+<h2>9. 執行中檢查的動機</h2>
+<p>一次失效的評分在 <strong>6 分鐘內「跑完」70 份</strong>（每份 4 秒）。
+事後的揭露報表準確地抓到了——但那時額度與時間都已經花光，使用者要重跑一次。</p>
+<p><code>進度.py</code> 讓同樣的訊號在花掉 10% 額度時就出現。
+它維持「不擋，但必須轉達」的原則：<strong>AI 不得自行決定繼續，要問使用者。</strong></p>
+<p>評到一半發現問題，重來的成本是 10%；評完才發現，成本是 100%。</p>
+<hr />
+<h2>10. 稽核者手冊為什麼要物理隔離</h2>
+<p>原本靠 AGENTS.md 的一行「⛔ 不要讀」約束。實測中一個 AI 在做全文檢索時
+意外讀到了少量內容——它主動揭露了，但這說明<strong>約束依賴自律就會有漏</strong>。</p>
+<p>現在改為：稽核者手冊留在 repo，不隨 <code>評分框架/</code> 複製進工作區。
+同時 AGENTS.md 補上兩件事：</p>
+<ul>
+<li><strong>為什麼</strong>不能讀（Goodhart 定律，講清楚比只寫「不要」有效得多）</li>
+<li><strong>若不慎讀到，請據實說明，不必重做</strong>——否則下一個 AI 可能選擇隱瞞</li>
+</ul>
+<hr />
+<h2>11. 還沒解決的問題</h2>
+<ul>
+<li><strong>月暈效應</strong>（§6.1）。目前只能揭露，不能修。</li>
+<li><strong>人工的字數偏誤</strong>（§6.2）。需要更多人工樣本才能知道是普遍現象還是個別習慣。</li>
+<li><strong>操作化來源假說</strong>（§5.3）。設計已經想好，還沒做。</li>
+<li><strong>稽核者的利益衝突</strong>。目前的三份分析報告都由參與評分的同一個模型撰寫，
+  這個衝突無法由分析者自身排除，只能靠揭露與人類複核。</li>
+<li><strong>樣本仍然很小</strong>。10 次執行、2 份作業、1 個學科、1 位人工評分者。
+  所有基準都應該視為暫定值。</li>
+</ul>
+<hr />
+<p><em>如果你用這套框架跑出了有意思的結果——特別是</em><em>失效案例</em><em>——歡迎開 Issue 分享。
+失效資料比成功資料有用得多。</em></p></body></html>

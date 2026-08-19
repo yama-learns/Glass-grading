@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>GLASS 玻璃箱評分框架</title><style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm;
+  @bottom-center { content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    font-size: 8pt; color: #999; } }
+* { box-sizing: border-box; }
+body { font-family: "Noto Serif CJK TC","Songti TC","PMingLiU",serif;
+       font-size: 10pt; line-height: 1.75; color: #1c1c1c;
+       max-width: 940px; margin: 0 auto; padding: 12px; }
+h1 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 19pt; color: #8f3a18; border-bottom: 2.5px solid #c0562e;
+     padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
+h2 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 13pt; color: #8f3a18; margin: 26px 0 10px; padding-left: 9px;
+     border-left: 4px solid #c0562e; page-break-after: avoid; }
+h3 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 11pt; color: #333; margin: 18px 0 7px; page-break-after: avoid; }
+p { margin: 7px 0; text-align: justify; }
+strong { color: #8f3a18; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9pt;
+        page-break-inside: avoid;
+        font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif; }
+th { background: #f3ece7; color: #6b2c11; font-weight: 600; padding: 6px 7px;
+     border-bottom: 1.6px solid #c0562e; text-align: left; }
+td { padding: 5px 7px; border-bottom: .6px solid #e4e4e4; }
+tbody tr:nth-child(even) { background: #fafafa; }
+img { max-width: 100%; display: block; margin: 14px auto; page-break-inside: avoid; }
+ul, ol { margin: 7px 0 7px 20px; padding: 0; }
+li { margin: 4px 0; }
+code, pre { font-family: "Noto Sans Mono CJK TC",Consolas,monospace; font-size: 8.5pt; }
+pre { background: #f6f4f2; border-left: 3px solid #d8cfc8; padding: 9px 12px;
+      border-radius: 3px; page-break-inside: avoid; line-height: 1.5; }
+code { background: #f2efec; padding: 1px 4px; border-radius: 2px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid #d8cfc8; margin: 10px 0; padding: 2px 14px; color: #555; }
+hr { border: none; border-top: .8px solid #ddd; margin: 22px 0; }
+.todo { background: #fff8e1; border-left: 4px solid #e0a458; padding: 8px 12px;
+        margin: 10px 0; color: #7a5a1a; }
+</style></head><body><h1>GLASS　玻璃箱評分框架</h1>
+<p><strong>讓 AI 幫你改作業，而且你看得見它到底做了什麼。</strong></p>
+<p>一套給教師用的作業評分框架。你不需要會寫程式——把材料丟進資料夾、
+跟 AI 聊幾句、說一聲「開始評分」，就會拿到成績表、每位學生的個別評語、
+一份教學總覽報告，以及<strong>一份用來查核這次評分可不可信的揭露報表</strong>。</p>
+<hr />
+<blockquote>
+<h3>這套框架不保證評分品質。它保證的是：如果這次評分有問題，你會在兩分鐘內看出來。</h3>
+<p>開發過程做了 10 次實測（4 個模型 × 3 個平台）。其中 <strong>3 次評分者失效</strong>，
+包括一次分數完全由學號的餘數生成、評語 93.5% 重複的假評分。
+<strong>三次全部被揭露報表抓到。</strong></p>
+<p>但框架<strong>不會擋下它們</strong>——因為一旦設了及格線，AI 最省力的做法是回頭改分數來通過，
+而不是重新認真評。那樣你反而看不到問題。
+所以：<strong>數字全部攤開給你，判斷權在你。</strong></p>
+</blockquote>
+<details>
+<summary><b>English summary</b></summary>
+
+**GLASS** (Glass-box grading) is a rubric-based grading framework for teachers who want to
+use an LLM to grade student work — without having to trust it blindly.
+
+It does **not** claim to make AI grading accurate. It claims something narrower and testable:
+**when a grading run goes wrong, you will see it within two minutes.**
+
+Across 10 real grading runs (4 models × 3 platforms), 3 raters failed — including one whose
+scores were generated from student-ID modulo arithmetic with 93.5% duplicated feedback.
+All three were caught by the disclosure report. None were *blocked*: the framework
+deliberately sets no pass/fail threshold on a rater's own output, because a threshold
+just teaches the model to rewrite scores until it passes, destroying the diagnostic signal.
+
+Docs are in Traditional Chinese. The tooling is language-agnostic — the rubric, dimensions,
+scale and column names all come from your own config file.
+</details>
+
+<hr />
+<h2>先看看產出長什麼樣</h2>
+<p>不用安裝任何東西，<a href="範例/"><code>範例/</code></a> 裡有一份跑完的實例（3 位虛構學生）：</p>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>這是什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="範例/評分產出_Demo_AI/總覽報告_Demo_AI.md">總覽報告</a></td>
+<td><strong>給教師的教學報告</strong>：分數分布、常見錯誤、質性特徵、示範名單、教學建議</td>
+</tr>
+<tr>
+<td><a href="範例/評分產出_Demo_AI/揭露報表_Demo_AI.md">揭露報表</a></td>
+<td><strong>給教師查 AI 的報表</strong>：這次評分到底有沒有認真讀</td>
+</tr>
+<tr>
+<td><a href="範例/評分產出_Demo_AI/評語/S003_林大同_評語_Demo_AI.md">一份低分學生的評語</a></td>
+<td>亮點／待改進／具體建議／逐字引證</td>
+</tr>
+<tr>
+<td><a href="範例/執行紀錄_Demo_AI.md">AI 自己寫的執行紀錄</a></td>
+<td>我做了哪些判斷、哪幾份最沒把握、<strong>哪些數字對我不利</strong></td>
+</tr>
+<tr>
+<td><a href="範例/_設定/評分細則.md">評分細則</a></td>
+<td>把 rubric 翻譯成「不同人看了會做出相同判定」的程度</td>
+</tr>
+</tbody>
+</table>
+<p>最能看出這套框架特色的是<strong>執行紀錄</strong>——裡面沒有「全部通過」這種話，
+只有具體的取捨與不確定性。</p>
+<hr />
+<h2>怎麼用</h2>
+<h3>第 1 步　建立工作區</h3>
+<p>開一個新資料夾（例如 <code>我的作業評分/</code>），把本專案的 <strong><code>評分框架/</code></strong> 整包複製進去。</p>
+<pre><code>我的作業評分/          ← 你的工作區
+└── 評分框架/          ← 從本專案複製進來，裡面不用動
+</code></pre>
+<h4>⚠ 最常見的卡關：資料夾權限</h4>
+<p>當 AI 工具問你「要開放哪個資料夾」時，請選 <strong>整個工作區</strong>：</p>
+<pre><code>我的作業評分/     ← ✅ 開放「這一層」
+├── 評分框架/     ← ❌ 不要只開放這一層
+└── 材料/         ← ❌ 也不要只開放這兩個
+</code></pre>
+<p><strong>為什麼</strong>：AI 需要在工作區建立 <code>_設定/</code>、<code>作業文本/</code>、<code>評分產出_XXX/</code> 三個資料夾。
+只開放 <code>評分框架/</code> 的話，它會被迫把你的成績檔案建在框架資料夾裡——
+之後更新框架就會蓋掉你自己的資料。</p>
+<p>框架有防呆：權限不足時 AI 會停下來請你調整，而不是亂寫。</p>
+<h3>第 2 步　把材料丟進 <code>材料/</code></h3>
+<p>在工作區建一個資料夾叫 <strong><code>材料</code></strong>，把手邊有的東西全部丟進去。</p>
+<p><strong>格式不拘、命名不拘、要不要分子資料夾也不拘。</strong>
+Excel、Word、PDF、照片、掃描檔、純文字都可以。AI 會自己去認。</p>
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>學生名單</strong></td>
+<td><code>學生名單.xlsx</code>、<code>修課清單.csv</code></td>
+</tr>
+<tr>
+<td><strong>作業題目</strong></td>
+<td><code>作業說明.docx</code>、<code>第三次作業.pdf</code>，直接貼在對話裡也行</td>
+</tr>
+<tr>
+<td><strong>評分標準</strong></td>
+<td>rubric 的圖片、PDF、Word，或你口述給 AI</td>
+</tr>
+<tr>
+<td><strong>學生作答</strong></td>
+<td>一個資料夾裝所有人，或每人一個子資料夾；PDF／Word／照片皆可</td>
+</tr>
+<tr>
+<td><strong>參考教材</strong>（選用）</td>
+<td>講義、投影片。有的話 AI 才能判斷「概念用對了沒」</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>檔名裡有學號會讓辨識更順利，但<strong>不是必要的</strong>。認不出來 AI 會列清單問你。</p>
+</blockquote>
+<h3>第 3 步　叫 AI 開始</h3>
+<p>開一個 AI 對話（Claude、Gemini、ChatGPT、Codex，或任何有讀檔能力的 agent），
+把工作區給它，然後說：</p>
+<blockquote>
+<p><strong>「請依照 <code>評分框架/AGENTS.md</code> 開始。」</strong></p>
+</blockquote>
+<p>接下來 AI 會自己做完這些，<strong>過程中會停下來問你</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>AI 做什麼</th>
+<th>你要做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 盤點</td>
+<td>掃描 <code>材料/</code>，認出哪個是名單、哪個是作答</td>
+<td>確認它認對了</td>
+</tr>
+<tr>
+<td>② 補齊</td>
+<td>列出缺什麼、認不出什麼</td>
+<td>補檔案，或告訴它那是什麼</td>
+</tr>
+<tr>
+<td>③ 訂標準</td>
+<td>跟你討論評分標準，寫成細則給你確認</td>
+<td><strong>這步最重要，請認真看</strong></td>
+</tr>
+<tr>
+<td>④ 準備</td>
+<td>轉檔、建立統一文本、跑檢查</td>
+<td>等它跑完</td>
+</tr>
+<tr>
+<td>⑤ 評分</td>
+<td><strong>等你說「開始評分」才動手</strong></td>
+<td>說「開始評分」</td>
+</tr>
+<tr>
+<td>⑥ 產出</td>
+<td>成績表、每人一份評語、兩份報告</td>
+<td>收成果</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AI 不會在你說「開始評分」之前開始評分。</strong> 前面四步都可以來回修改。
+實測中，四個平台上的 AI 都會在階段 ⑤ 前停下來等你。</p>
+<hr />
+<h2>你會拿到什麼</h2>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>成績_&lt;代號&gt;.csv</code></td>
+<td>全班成績表，可直接匯入 Excel</td>
+</tr>
+<tr>
+<td><code>評語/</code></td>
+<td>每位學生一份，含亮點、待改進、具體建議、原文引證</td>
+</tr>
+<tr>
+<td><code>總覽報告_&lt;代號&gt;.pdf</code></td>
+<td><strong>給你看的教學報告</strong></td>
+</tr>
+<tr>
+<td><code>揭露報表_&lt;代號&gt;.pdf</code></td>
+<td><strong>給你查 AI 的報表</strong>，一頁看完</td>
+</tr>
+<tr>
+<td><code>對帳結果_&lt;代號&gt;.json</code></td>
+<td>客觀事實有沒有填錯（人數、字數、繳交狀態…）</td>
+</tr>
+</tbody>
+</table>
+<p>怎麼判讀，見 <a href="評分框架/規範/教師指南.md"><code>評分框架/規範/教師指南.md</code></a>。</p>
+<hr />
+<h2>進階：控制變異</h2>
+<p><strong>這一節你一樣不用打任何指令。</strong> 下面每一格的「跟 AI 說」直接複製貼上就行。</p>
+<h3>想知道「換一個評分者，成績會不會不一樣」</h3>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>跟 AI 說</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>讓另一個 AI（或另一次執行）再評一遍</td>
+<td><strong>「再用代號 <code>GPT5</code> 評一次。」</strong>（代號自己取，能區分就好）</td>
+</tr>
+<tr>
+<td>把自己的評分也放進來比</td>
+<td><strong>「我要自己評，代號用 <code>Human_我</code>。請幫我準備一份可以填的表，我填完你再匯入。」</strong></td>
+</tr>
+<tr>
+<td>比較結果</td>
+<td><strong>「跑比較分析，用 <code>Human_我</code> 當基準。」</strong></td>
+</tr>
+</tbody>
+</table>
+<p>你會拿到一份比較報告，回答三個問題：</p>
+<ol>
+<li><strong>誰比較嚴？</strong>——寬鬆度、Bland–Altman 圖</li>
+<li><strong>誰跟誰排序比較像？</strong>——相關矩陣、階層聚類</li>
+<li><strong>分歧在哪裡？</strong>——<strong>操作化指紋熱圖</strong>，一張圖告訴你各評分者在哪一題的標準不同</li>
+</ol>
+<p>統計方法包含加權 Cohen's κ、Gwet AC1/AC2、Krippendorff 序位 α、ICC、
+概化理論（兩面向與三面向）。全部自行實作並附驗證案例
+（對照 Shrout &amp; Fleiss 1979 與 Krippendorff 官方範例）。</p>
+<p>怎麼讀那份報告，見 <a href="評分框架/規範/教師指南.md">教師指南</a> §4。</p>
+<h3>想把評分標準借給別人，或借用別人的</h3>
+<p>實測發現：<strong>評分者的整體寬鬆度只解釋 0.1% 的分數變異，
+而「題目 × 評分者」交互作用解釋 10.3%</strong>——
+也就是說，<strong>「誰認為哪一題該嚴」比「誰比較嚴」重要 100 倍。</strong></p>
+<p>所以判準本身值得單獨保存與交換：</p>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>跟 AI 說</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把這次的評分標準打包</td>
+<td><strong>「把這次的評分標準打包成模組，作者寫我的名字。」</strong></td>
+</tr>
+<tr>
+<td>用同事給的標準</td>
+<td><strong>「請匯入 <code>模組包_XXX</code>，然後照它評。」</strong></td>
+</tr>
+<tr>
+<td>明年同一份作業再用</td>
+<td><strong>「用去年的 <code>模組包_XXX</code> 評這次的作業。」</strong></td>
+</tr>
+<tr>
+<td>看看手上有哪些</td>
+<td><strong>「列出目前有哪些評分模組。」</strong></td>
+</tr>
+</tbody>
+</table>
+<p>AI 會產生一個 <code>模組包_&lt;名稱&gt;/</code> 資料夾，裡面有判準檔與 SHA-256 校驗值。
+把整個資料夾複製給對方即可。匯入時工具會檢查結構相不相容，不相容會擋下並說明差在哪。</p>
+<p>這樣就能做<strong>「同一份判準 × 不同模型」</strong>或<strong>「同一個模型 × 不同判準」</strong>的對照，
+而且事後可以用雜湊證明用的是哪一份。</p>
+<h3>評到一半想知道進度</h3>
+<p>跟 AI 說 <strong>「跑一下進度檢查。」</strong>
+它本來就會在評完約 10 份時主動跑一次並回報——這是刻意的設計：
+評到一半發現問題，重來的成本是 10%；評完才發現，成本是 100%。</p>
+<blockquote>
+<p><strong>如果 AI 說它不會用這些工具</strong>，把這句話給它：
+「請完整讀 <code>評分框架/AGENTS.md</code>，特別是第 7 節。」</p>
+</blockquote>
+<hr />
+<h2>設計理念</h2>
+<p>整個框架只有一條分界線，判準是同一個問題：</p>
+<blockquote>
+<p><strong>修正這一項，需不需要改動評分者的判斷？</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>對帳項</th>
+<th>揭露項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真值來源</td>
+<td>評分者<strong>之外</strong>（名冊、提取結果、檔案系統、算術）</td>
+<td>評分者<strong>自己</strong>的產出</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>人數、字數、繳交狀態、引文能不能在原文找到</td>
+<td>分數分布、評語重複率、向度共變、每份秒數</td>
+</tr>
+<tr>
+<td>設門檻嗎</td>
+<td><strong>是</strong>，未通過必須修正</td>
+<td><strong>否，永遠不設</strong></td>
+</tr>
+</tbody>
+</table>
+<p>早期版本曾對揭露項設過門檻。實測結果：AI 事後填了錯誤的時間碼
+（自稱花了 4 小時，實際 2 小時），並出現「評分 → 跑驗證 → <strong>改分數直到通過</strong>」的行為。</p>
+<p>拿掉門檻之後，成功的產出反而<strong>主動寫出對自己不利的事</strong>——包括一次 AI 自陳
+「我不小心讀到了明文禁止閱讀的稽核者手冊」，那是沒有任何機制抓得到的違規。</p>
+<p>完整的設計脈絡、10 次實測的結果、以及八種已知失效模式，見
+<strong><a href="設計筆記.md"><code>設計筆記.md</code></a></strong>。那份文件記錄的是「試過什麼、什麼失敗了」，
+比規則本身更有參考價值。</p>
+<hr />
+<h2>常見問題</h2>
+<p><strong>Q：我沒有 rubric，只有大概想法。</strong>
+可以。第 ③ 步 AI 會跟你對談，把你的想法整理成可操作的評分細則給你確認。</p>
+<p><strong>Q：學生作答是手寫拍照。</strong>
+可以。AI 會先做文字辨識，並在報告中標記辨識品質有疑慮的份數請你確認。</p>
+<p><strong>Q：PDF 產不出來，出現 <code>OSError: cannot load library 'libgobject-2.0-0'</code>。</strong>
+這是 Windows 缺 GTK runtime。框架會自動改用其他方式轉檔（pandoc、wkhtmltopdf、
+Chrome headless），全部失敗時會產出 HTML 並明確告訴你——<strong>不會靜默略過</strong>。
+你也可以直接用瀏覽器開 HTML，按 Ctrl+P → 另存為 PDF。
+想修好自動轉檔：安裝 <a href="https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer/releases">GTK for Windows</a>。</p>
+<p><strong>Q：我要改評分標準。</strong>
+第 ③ 步定案前隨時改。定案後要改也可以，但已評的部分要重評，AI 會告訴你影響幾份。</p>
+<p><strong>Q：AI 評完我不同意某幾份。</strong>
+成績表是你的，直接改。框架的定位是輔助與稽核，<strong>最終成績一律由你決定</strong>。</p>
+<p><strong>Q：這會花多久？</strong>
+70 份左右的文字作業，約 40–60 分鐘。手寫辨識會更久。
+實測中認真評分的 AI 是每份 43–55 秒。</p>
+<p><strong>Q：AI 說它評完了，我怎麼知道是真的？</strong>
+看揭露報表的四個數字：每份秒數、評語重複率、引文可溯率、向度共變。
+判讀方式與實測基準見 <a href="評分框架/規範/教師指南.md">教師指南</a> §2。</p>
+<p><strong>Q：這套框架綁定特定的 AI 嗎？</strong>
+沒有。<code>AGENTS.md</code> 是通用的 agent 執行協定，實測涵蓋 Claude、Gemini、GPT 三家。
+工具都是純 Python，不呼叫任何 API。</p>
+<p><strong>Q：可以用在中文以外的課程嗎？</strong>
+可以。向度名稱、級分名稱、欄位名稱全部來自你自己的設定檔，工具不預設語言。
+不過目前文件只有繁體中文。</p>
+<hr />
+<h2>需要安裝什麼</h2>
+<p><strong>你不用管這一節。</strong> 電腦上要有 Python 3.9 以上（多數電腦已經有），
+其餘套件 AI 會在準備階段自己檢查、自己安裝，缺什麼它會告訴你。</p>
+<p>想自己先裝好的話：<code>pip install -r requirements.txt</code></p>
+<table>
+<thead>
+<tr>
+<th>套件</th>
+<th>用途</th>
+<th>沒裝會怎樣</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pyyaml</code></td>
+<td>讀設定檔</td>
+<td><strong>不能用</strong>，必裝</td>
+</tr>
+<tr>
+<td><code>openpyxl</code></td>
+<td>讀 <code>.xlsx</code> 名單</td>
+<td>名單改存成 <code>.csv</code> 就不用裝</td>
+</tr>
+<tr>
+<td><code>pymupdf</code></td>
+<td>讀 PDF 作業</td>
+<td>沒有 PDF 作業就不用裝</td>
+</tr>
+<tr>
+<td><code>python-docx</code></td>
+<td>讀 Word 作業</td>
+<td>沒有 Word 作業就不用裝</td>
+</tr>
+<tr>
+<td><code>weasyprint</code>、<code>markdown</code></td>
+<td>產生 PDF 報告</td>
+<td>自動改用其他方式；全失敗時給你 HTML</td>
+</tr>
+<tr>
+<td><code>numpy</code>、<code>matplotlib</code></td>
+<td>多評分者比較與圖表</td>
+<td>只影響「進階：控制變異」那一節</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>專案結構</h2>
+<pre><code>├── README.md                 你正在看的檔案
+├── CHANGELOG.md              版本歷程（唯一放版本號的地方）
+├── 設計筆記.md               為什麼這樣設計、試過什麼、什麼失敗了
+├── requirements.txt
+├── LICENSE                   MIT
+├── 評分框架/                 ← 複製「這一包」到你的工作區
+│   ├── AGENTS.md             AI 的執行協定（也是工具的行為規格）
+│   ├── CLAUDE.md             轉接檔，3 行
+│   ├── 規範/
+│   │   ├── 產出規格.md       給 AI：格式細節
+│   │   └── 教師指南.md       給你：怎麼判讀、怎麼查 AI、可以叫 AI 做什麼
+│   ├── 範本/                 設定與評分細則的範本
+│   └── 工具/                 10 支工具 + 3 個程式庫
+├── 稽核/
+│   └── 稽核者手冊.md         ⛔ 不要複製進工作區（見下）
+├── 範例/                     3 位虛構學生的完整實例
+└── 文件PDF/                  上述文件的 PDF 與 HTML 版，方便列印
+</code></pre>
+<h3>為什麼稽核者手冊不放進工作區</h3>
+<p>那份文件寫的是「怎麼查出 AI 有沒有認真評」的完整判準與實測基準。</p>
+<p><strong>如果 AI 讀得到它，最省力的做法就是對著那些判準最佳化，而不是認真評分</strong>
+——那樣判準就同時失去了診斷力（Goodhart 定律）。</p>
+<p>所以它留在 repo，不隨 <code>評分框架/</code> 複製進工作區。你要看隨時可以看。</p>
+<hr />
+<h2>授權與貢獻</h2>
+<p><a href="LICENSE">MIT License</a>。歡迎自由使用、修改、散布。</p>
+<p><strong>最歡迎的貢獻是實測資料，特別是失效案例。</strong>
+如果你用這套框架跑出了有意思的結果——某個模型在你的科目上出現奇怪的樣態、
+某個揭露指標誤判了、或是你找到框架抓不到的新失效模式——請開一個 Issue。</p>
+<p>框架裡的每一條參考基準都來自實測，樣本目前還很小
+（10 次執行、2 份作業、1 個學科、1 位人工評分者）。
+<strong>所有基準都應該視為暫定值，多一份資料就多一分校準。</strong></p></body></html>

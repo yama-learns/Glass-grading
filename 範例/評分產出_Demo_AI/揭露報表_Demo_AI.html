@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>揭露報表</title><style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm;
+  @bottom-center { content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    font-size: 8pt; color: #999; } }
+* { box-sizing: border-box; }
+body { font-family: "Noto Serif CJK TC","Songti TC","PMingLiU",serif;
+       font-size: 10pt; line-height: 1.75; color: #1c1c1c;
+       max-width: 940px; margin: 0 auto; padding: 12px; }
+h1 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 19pt; color: #8f3a18; border-bottom: 2.5px solid #c0562e;
+     padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
+h2 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 13pt; color: #8f3a18; margin: 26px 0 10px; padding-left: 9px;
+     border-left: 4px solid #c0562e; page-break-after: avoid; }
+h3 { font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+     font-size: 11pt; color: #333; margin: 18px 0 7px; page-break-after: avoid; }
+p { margin: 7px 0; text-align: justify; }
+strong { color: #8f3a18; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9pt;
+        page-break-inside: avoid;
+        font-family: "Noto Sans CJK TC","Microsoft JhengHei",sans-serif; }
+th { background: #f3ece7; color: #6b2c11; font-weight: 600; padding: 6px 7px;
+     border-bottom: 1.6px solid #c0562e; text-align: left; }
+td { padding: 5px 7px; border-bottom: .6px solid #e4e4e4; }
+tbody tr:nth-child(even) { background: #fafafa; }
+img { max-width: 100%; display: block; margin: 14px auto; page-break-inside: avoid; }
+ul, ol { margin: 7px 0 7px 20px; padding: 0; }
+li { margin: 4px 0; }
+code, pre { font-family: "Noto Sans Mono CJK TC",Consolas,monospace; font-size: 8.5pt; }
+pre { background: #f6f4f2; border-left: 3px solid #d8cfc8; padding: 9px 12px;
+      border-radius: 3px; page-break-inside: avoid; line-height: 1.5; }
+code { background: #f2efec; padding: 1px 4px; border-radius: 2px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid #d8cfc8; margin: 10px 0; padding: 2px 14px; color: #555; }
+hr { border: none; border-top: .8px solid #ddd; margin: 22px 0; }
+.todo { background: #fff8e1; border-left: 4px solid #e0a458; padding: 8px 12px;
+        margin: 10px 0; color: #7a5a1a; }
+</style></head><body><h1>揭露報表　用生活例子說明增強與懲罰</h1>
+<p><strong>產生時間</strong>：2026-08-19 15:53　|　<strong>框架版本</strong>：4.0　|　<strong>評分者</strong>：Demo_AI</p>
+<blockquote>
+<p>本報表<strong>沒有門檻，不判定通過與否</strong>。數字是「哪裡值得花兩分鐘看一眼」的指標。
+判讀方式見 <code>評分框架/規範/教師指南.md</code> §2。對帳結果請看 <code>對帳結果_*.json</code>。</p>
+</blockquote>
+<h2>1. 對帳結果與執行事實</h2>
+<table>
+<thead>
+<tr>
+<th>評分者</th>
+<th>對帳</th>
+<th>實際耗時（工具捕捉）</th>
+<th style="text-align: right;">每份秒數</th>
+<th style="text-align: right;">評語份數</th>
+<th style="text-align: right;">一次性腳本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo_AI</td>
+<td>全部通過</td>
+<td>15:17 → 15:24（工具捕捉）</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p><em>耗時由 <code>開始.py</code> 記錄的起點與產出檔案的最後 mtime 推算，評分者自報的時間不採用。</em>
+<em>參考：確實逐份閱讀者實測 43–55 秒/份；某次未閱讀的產出為 4 秒/份。</em></p>
+<h2>2. 個別化指標（判斷是否逐份閱讀）</h2>
+<table>
+<thead>
+<tr>
+<th>評分者</th>
+<th style="text-align: right;">評語重複率</th>
+<th style="text-align: right;">引文可溯率</th>
+<th style="text-align: right;">跨學生重複引文</th>
+<th style="text-align: right;">條列句數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo_AI</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
+<p><em>參考：確實逐份閱讀者實測 0%–0.7%；失效者 16.2%；某次完全未閱讀的自動化產出 93.5%。</em>
+<em>引文可溯率：確實逐份閱讀者實測 100%（503/503、310/310）；失效者 54.5%–54.8%。單獨看沒有區辨力——高可溯率 + 高重複率才是未閱讀流程的典型指紋。</em>
+<em>引文可溯率單獨看沒有區辨力——高可溯率 + 高重複率才是未閱讀流程的典型指紋。</em></p>
+<h2>3. 分數樣態</h2>
+<h3>Demo_AI</h3>
+<table>
+<thead>
+<tr>
+<th>向度</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">平均</th>
+<th style="text-align: right;">標準差</th>
+<th style="text-align: right;">最高頻值</th>
+<th style="text-align: right;">占比</th>
+<th style="text-align: right;">相異值</th>
+<th>含缺交分母的最高頻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>概念_故事</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">22.3</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">33.3%</td>
+<td style="text-align: right;">3</td>
+<td>34（33.3%）</td>
+</tr>
+<tr>
+<td>概念_指認</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">22.3</td>
+<td style="text-align: right;">11.4</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">33.3%</td>
+<td style="text-align: right;">3</td>
+<td>36（33.3%）</td>
+</tr>
+<tr>
+<td>舉例_故事</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">23.0</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">33.3%</td>
+<td style="text-align: right;">3</td>
+<td>33（33.3%）</td>
+</tr>
+<tr>
+<td>表達</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">25.3</td>
+<td style="text-align: right;">5.7</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">33.3%</td>
+<td style="text-align: right;">3</td>
+<td>32（33.3%）</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 向度共變（同一任務內，兩向度級分相同的比率）</h2>
+<table>
+<thead>
+<tr>
+<th>評分者</th>
+<th>最高的一組</th>
+<th style="text-align: right;">全同率</th>
+<th style="text-align: right;">同任務內平均</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>參考：</em><em>人工錨點 33.6%</em><em>（認知×問題解決僅 21.0%）；確實逐份閱讀的 AI 實測 57%–66%；把單一判斷複製到所有向度者 100%。AI 落在 55%–70% 屬常態，但代表向度資訊量低於人工，不宜當三個獨立向度解讀。</em></p>
+<h2>5. 量體偏誤（量體 × 分數）</h2>
+<table>
+<thead>
+<tr>
+<th>向度</th>
+<th style="text-align: right;">Demo_AI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>概念_故事</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>概念_指認</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>舉例_故事</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>表達</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p><em>單一數值無意義，要跨評分者比。實測：人工約 +0.1，AI 約 +0.4~+0.5。</em></p>
+<h2>6. 評分順序的影響（序位效應與批次漂移）</h2>
+<p><em>偵測疲勞、錨定、以及長對話被截斷／壓縮所造成的標準漂移。</em>
+<em>若某些平台會無預警壓縮上下文，症狀會出現在這裡。</em></p>
+<table>
+<thead>
+<tr>
+<th>評分者</th>
+<th style="text-align: right;">序位效應 ρ</th>
+<th style="text-align: right;">批次數</th>
+<th style="text-align: right;">批次間平均分全距</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo_AI</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">—</td>
+<td>評分資料不足或未分批</td>
+</tr>
+</tbody>
+</table>
+<p><em>若各批學生是隨機分配的，序位效應與批次漂移都應接近 0。</em>
+<em>|ρ| ≥ 0.30 或批次全距 &gt; 4 分時，建議抽看最早與最晚評的各 2 份，比較標準是否一致。</em></p>
+<hr />
+<p><strong>下一步</strong>：對帳未通過者請評分者修正（不影響判斷）。
+揭露數字若有異常，抽 3 份評語把「依據檢核」的引文貼回原文，確認引文是否<strong>真的支持那個判定</strong>。</p></body></html>

@@ -1,0 +1,15 @@
+# 必要
+pyyaml>=6.0
+openpyxl>=3.1          # 讀 .xlsx 名冊
+
+# 讀學生作答（依你的檔案格式擇需安裝）
+pymupdf>=1.24          # PDF
+python-docx>=1.1       # Word
+
+# PDF 報告（裝不起來也沒關係，框架會自動改用其他方式）
+weasyprint>=60
+markdown>=3.5
+
+# 多評分者比較與圖表
+numpy>=1.24
+matplotlib>=3.7
